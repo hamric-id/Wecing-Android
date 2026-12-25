@@ -64,7 +64,7 @@ jobs:
           fi
 
       - name: Assemble debug & run lint
-        run: ./gradlew :app:assembleDebug :feature:auth:lintDebug :core:security:lintDebug
+        run: ./gradlew :androidApp:assembleDebug :feature:auth:lintDebug :core:security:lintDebug
 
   instrumented-tests:
     name: Emulator Tests (Manual / Nightly)

@@ -43,7 +43,7 @@ kotlin {
         }
         optimization {
             consumerKeepRules.publish = true
-            consumerKeepRules.file("consumer-rules.pro")
+            consumerKeepRules.file("consumer-rules.keep")
         }
     }
     sourceSets {

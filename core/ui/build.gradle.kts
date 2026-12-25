@@ -15,7 +15,7 @@ android {
         minSdk = 24
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
+        consumerProguardFiles("consumer-rules.keep")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

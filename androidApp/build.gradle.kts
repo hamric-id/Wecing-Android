@@ -1,4 +1,15 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+
+fun propOrDefault(key: String, fallback: String): String =
+    (localProps.getProperty(key) ?: "").replace("\"", "\\\"").ifBlank { fallback }
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -11,12 +22,19 @@ kotlin {
     }
 }
 dependencies {
-    implementation(project(":sharedUI"))
+    implementation(project(":sharedLogic"))
+    implementation(project(":core:security"))
+    implementation(project(":core:ui"))
+    implementation(project(":feature:auth"))
 
     implementation(libs.androidx.activity.compose)
-
     implementation(libs.compose.uiToolingPreview)
-    debugImplementation(libs.compose.uiTooling)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
+    implementation(libs.kotlinx.coroutines.android)
 }
 
 android {
@@ -33,6 +51,17 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField(
+            "String",
+            "API_BASE_URL",
+            "\"${propOrDefault("API_BASE_URL", "put API_BASE_URL on local.properties")}\""
+        )
+        buildConfigField(
+            "String",
+            "GID_CLIENT_ID_WEB",
+            "\"${propOrDefault("GID_CLIENT_ID_WEB", "put GID_CLIENT_ID_WEB on local.properties")}\""
+        )
     }
     packaging {
         resources {
@@ -40,8 +69,13 @@ android {
         }
     }
     buildTypes {
+        debug {
+            buildConfigField("Boolean", "ENABLE_FLAG_SECURE", "false")
+        }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            buildConfigField("Boolean", "ENABLE_FLAG_SECURE", "true")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -54,5 +88,6 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }

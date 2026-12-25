@@ -1,10 +1,11 @@
-name: Android CI
+name: CI
 
 on:
   pull_request:
     branches: [main, dev]
   push:
     branches: [main, dev]
+  workflow_dispatch:
 
 concurrency:
   group: android-ci-${{ github.ref }}
@@ -23,6 +24,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK Licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -47,6 +54,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK Licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -54,6 +64,9 @@ jobs:
         run: |
           if [ -n "${{ secrets.API_BASE_URL }}" ]; then
             printf 'API_BASE_URL=%s\n' "${{ secrets.API_BASE_URL }}" >> local.properties
+          fi
+          if [ -n "${{ secrets.GID_CLIENT_ID_WEB }}" ]; then
+            printf 'GID_CLIENT_ID_WEB=%s\n' "${{ secrets.GID_CLIENT_ID_WEB }}" >> local.properties
           fi
 
       - name: Assemble debug & run lint
@@ -72,6 +85,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK Licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
